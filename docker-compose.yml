@@ -1,0 +1,35 @@
+services:
+  training_docker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USER_UID: ${HOST_UID:-1000}
+        USER_GID: ${HOST_GID:-1000}
+
+    container_name: training_container
+    hostname: ${HOST_HOSTNAME:-training}
+    network_mode: "host"
+
+    environment:
+      DISPLAY: ${DISPLAY}
+      QT_X11_NO_MITSHM: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      XAUTHORITY: /tmp/.Xauthority
+
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+
+      - type: bind
+        source: ${XAUTHORITY:-${HOME}/.Xauthority}
+        target: /tmp/.Xauthority
+        read_only: true
+        bind:
+          create_host_path: false
+
+      - ./containers/jazzy-training/ros2_ws/src:/ros2_ws/src
+
+    shm_size: '2gb'
+
+    stdin_open: true
+    tty: true
