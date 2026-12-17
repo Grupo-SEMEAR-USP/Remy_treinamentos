@@ -226,3 +226,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Workspace pessoal dos treinamentos
+/containers/jazzy-training/ros2_ws/src/*
+!/containers/jazzy-training/ros2_ws/src/.gitkeep
