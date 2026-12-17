@@ -17,6 +17,13 @@ RUN apt-get update && apt-get install -y \
         nano \
         mesa-utils \
         libgl1-mesa-dri \
+        # Bibliotecas Python
+        python3-numpy \
+        python3-scipy \
+        python3-matplotlib \
+        python3-opencv \
+        python3-transforms3d \
+        python3-venv \
         # Ferramentas ROS 2
         ros-jazzy-rviz2 \
         ros-jazzy-topic-tools \
@@ -47,6 +54,16 @@ RUN apt-get update && apt-get install -y \
         # Teleoperação
         ros-jazzy-teleop-twist-keyboard \
         ros-jazzy-rqt-robot-steering \
+        # Manipulação
+        ros-jazzy-moveit \
+        ros-jazzy-moveit-py \
+        # Visão computacional
+        ros-jazzy-cv-bridge \
+        ros-jazzy-image-transport \
+        ros-jazzy-image-transport-plugins \
+        ros-jazzy-image-pipeline \
+        ros-jazzy-vision-msgs \
+        ros-jazzy-rqt-image-view \
     && rm -rf /var/lib/apt/lists/*
 
 # Criação do usuário
@@ -68,6 +85,18 @@ RUN mkdir -p /ros2_ws/src \
 
 # Configuração do ROS 2
 RUN echo "source /opt/ros/jazzy/setup.bash" >> /etc/bash.bashrc
+
+# Ambiente Python para visão computacional e IA
+RUN python3 -m venv --system-site-packages /opt/venv
+
+ENV PATH="/opt/venv/bin:$PATH"
+
+# Instalação do PyTorch (CPU)
+RUN pip install torch torchvision \
+    --index-url https://download.pytorch.org/whl/cpu
+
+# Instalação do YOLO
+RUN pip install "numpy<2" "opencv-python<4.12" ultralytics
 
 # Define o usuário padrão
 USER $USERNAME
